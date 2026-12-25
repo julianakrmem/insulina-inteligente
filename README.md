@@ -24,3 +24,9 @@ Abra o notebook `predicao_diabetes.ipynb` no Google Colab ou no Jupyter e execut
 ## Autora
 Juliana Carmem Costa — estudante de Medicina (FAG) e Terapia Ocupacional (UniFatecie), ex-programadora.
 GitHub: https://github.com/julianakrmem
+
+## Evolução do projeto
+- Gráficos de distribuição de glicose e IMC por diagnóstico.
+- Limpeza dos zeros impossíveis em glicose, pressão, pele, insulina e IMC, preenchidos pela mediana.
+- Importância das variáveis na predição.
+- Curva ROC e AUC do modelo.
