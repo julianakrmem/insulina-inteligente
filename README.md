@@ -33,9 +33,14 @@ https://raw.githubusercontent.com/jbrownlee/Datasets/master/pima-indians-diabete
   São 48,7% dos registros de insulina e 29,6% dos de dobra cutânea.
 - Separa treino e teste (80/20, estratificado, semente 42) e normaliza as
   variáveis.
-- Treina Regressão Logística e Random Forest.
+- Treina quatro modelos: Regressão Logística, Random Forest, SVM e KNN.
 - Compara acurácia, precisão, sensibilidade, F1, AUC e matriz de confusão.
-- Mostra a importância das variáveis e a curva ROC.
+- Avalia os quatro com validação cruzada de cinco dobras, com a normalização
+  feita dentro de cada dobra.
+- Mostra a importância das variáveis, a curva ROC e o efeito do ponto de
+  corte sobre sensibilidade, precisão e alarmes falsos.
+- Traz um simulador interativo no painel, com os coeficientes reais da
+  Regressão Logística rodando no navegador.
 - Fecha com leitura clínica: apoio à decisão, não diagnóstico.
 
 ## Resultado
@@ -46,6 +51,18 @@ Com os dados limpos, no conjunto de teste:
 | --- | --- | --- | --- | --- | --- |
 | Regressão Logística | 70,8% | 60,0% | 50,0% | 54,5% | 0,813 |
 | Random Forest | 77,9% | 71,7% | 61,1% | 66,0% | 0,818 |
+| SVM | 74,0% | 65,2% | 55,6% | 60,0% | 0,796 |
+| KNN | 75,3% | 66,0% | 61,1% | 63,5% | 0,789 |
+
+Na validação cruzada de cinco dobras, o quadro muda: a Regressão Logística
+passa na frente, com 77,3% de acurácia média e AUC 0,837, contra 75,6% e
+0,822 da Random Forest, 75,8% e 0,821 do SVM e 72,4% e 0,780 do KNN. A
+vitória da Random Forest na divisão única era em parte sorte daquela divisão,
+e é por isso que um número só não sustenta uma conclusão.
+
+Baixando o ponto de corte da Random Forest de 0,50 para 0,30, encontram-se 43
+das 54 mulheres com diabetes do teste em vez de 34, ao custo de 32 alarmes
+falsos em vez de 14: dois exames desnecessários por caso verdadeiro a mais.
 
 A Random Forest encontrou 33 das 54 mulheres com diabetes do teste e deixou
 passar 21. É um bom instrumento para priorizar quem investigar, e um péssimo
@@ -61,7 +78,9 @@ herança diabética (12,5%) e idade (11,3%), ordem compatível com a fisiologia.
   34,9%. Não representa o Brasil, homens nem crianças, e o modelo não deve ser
   aplicado em outra população sem revalidação.
 - Quase metade dos valores de insulina faltava e foi preenchida pela mediana.
-- Uma única divisão treino e teste, sem validação cruzada.
+- As métricas de teste vêm de uma divisão só. A validação cruzada de cinco
+  dobras corrige parte disso, mas continua sendo a mesma base pequena, sem
+  validação em população externa, e sem ajuste de hiperparâmetros.
 - Conteúdo educacional. Não é calculadora de risco para uso pessoal.
 
 ## Tecnologias

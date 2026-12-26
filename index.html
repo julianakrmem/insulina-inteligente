@@ -97,7 +97,18 @@
   footer a{color:var(--verde);font-weight:600}
   .referencias{font-size:.9rem;color:var(--muted);padding-left:1.2rem}
   .referencias li{margin:.35rem 0}
-  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  .simulador{background:var(--cartao);border:1px solid var(--linha);border-radius:20px;padding:1.3rem;box-shadow:0 6px 18px rgba(28,36,48,.05)}
+  .simulador .campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem 1.4rem}
+  .simulador label{display:block;font-size:.88rem;font-weight:600;color:var(--muted)}
+  .simulador label b{color:var(--tinta);font-size:1rem}
+  .simulador input[type=range]{width:100%;accent-color:var(--verde);margin:.35rem 0 0}
+  .resultado-simulador{margin-top:1.3rem;border-top:1px solid var(--linha);padding-top:1.1rem}
+  .resultado-simulador .probabilidade{font-size:2.6rem;font-weight:800;line-height:1;color:var(--verde-escuro);letter-spacing:-.02em}
+  .barra{height:14px;border-radius:999px;background:#e9f2ef;overflow:hidden;margin:.7rem 0 .4rem}
+  .barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--verde-claro),var(--ambar) 62%,var(--coral));transition:width .25s ease}
+  .simulador button{margin-top:.9rem;border:1px solid var(--verde);background:#fff;color:var(--verde-escuro);font-weight:700;border-radius:999px;padding:.45rem 1.1rem;cursor:pointer;font-size:.9rem}
+  .simulador button:hover{background:#e9f2ef}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.barra i{transition:none}}
 </style>
 </head>
 <body>
@@ -120,7 +131,9 @@
     <a href="#resultado">O resultado</a>
     <a href="#dados">Os dados</a>
     <a href="#limpeza">A limpeza</a>
-    <a href="#modelos">Os dois modelos</a>
+    <a href="#modelos">Os quatro modelos</a>
+    <a href="#corte">O ponto de corte</a>
+    <a href="#simulador">Simulador</a>
     <a href="#variaveis">O que mais pesa</a>
     <a href="#clinica">Leitura clínica</a>
     <a href="#metodo">Método e limites</a>
@@ -141,6 +154,15 @@
     <div class="numero"><b>77,9%</b><span>de acurácia da Random Forest no teste</span></div>
     <div class="numero"><b>0,818</b><span>de AUC, a capacidade de separar os dois grupos</span></div>
     <div class="numero coral"><b>61,1%</b><span>de sensibilidade: quase 4 em cada 10 casos escapam</span></div>
+  </div>
+
+  <div class="leitura">
+    <p><b>E um aviso sobre esse 77,9%.</b> Ele vem de uma divisão só de treino e teste. Quando os
+    quatro modelos foram avaliados com validação cruzada, cinco rodadas com conjuntos diferentes, a
+    Random Forest caiu para 75,6% de acurácia média, e quem passou na frente foi a Regressão
+    Logística, o modelo mais simples, com 77,3% e o melhor AUC, 0,837. Ou seja: a vitória da Random
+    Forest era em parte sorte daquela divisão. É exatamente por isso que um número só, sem
+    repetição, não sustenta uma conclusão.</p>
   </div>
 
   <div class="leitura">
@@ -196,10 +218,12 @@
 </section>
 
 <section id="modelos">
-  <h2>Os dois modelos, lado a lado</h2>
-  <p>Dois modelos de classificação foram treinados com 80% dos dados e testados nos 20% restantes,
-  que eles nunca tinham visto: <b>Regressão Logística</b>, o modelo clássico e interpretável, e
-  <b>Random Forest</b>, um conjunto de árvores de decisão que captura relações não lineares.</p>
+  <h2>Os quatro modelos, lado a lado</h2>
+  <p>Quatro modelos de classificação foram treinados com 80% dos dados e testados nos 20%
+  restantes, que eles nunca tinham visto: <b>Regressão Logística</b>, o modelo clássico e
+  interpretável; <b>Random Forest</b>, um conjunto de árvores de decisão que captura relações não
+  lineares; <b>SVM</b>, que procura a fronteira que melhor separa os grupos; e <b>KNN</b>, que
+  classifica cada pessoa pelos vizinhos mais parecidos com ela.</p>
 
   <div class="rolagem">
   <table>
@@ -212,6 +236,10 @@
       <td>54,5%</td><td>0,813</td></tr>
       <tr><td><b>Random Forest</b></td><td><b>77,9%</b></td><td><b>71,7%</b></td>
       <td><b>61,1%</b></td><td><b>66,0%</b></td><td><b>0,818</b></td></tr>
+      <tr><td>SVM</td><td>74,0%</td><td>65,2%</td><td>55,6%</td>
+      <td>60,0%</td><td>0,796</td></tr>
+      <tr><td>KNN</td><td>75,3%</td><td>66,0%</td><td>61,1%</td>
+      <td>63,5%</td><td>0,789</td></tr>
     </tbody>
   </table>
   </div>
@@ -219,6 +247,38 @@
   <p>Antes da limpeza, a Random Forest tinha 76,0% de acurácia e 59,3% de sensibilidade. Depois,
   77,9% e 61,1%. A limpeza ajudou, mas não fez milagre, e é bom que seja assim: se um ajuste
   simples mudasse tudo, o resultado anterior estaria errado por outro motivo.</p>
+
+  <h3>Mas uma divisão só não basta: validação cruzada</h3>
+  <p>Os números acima dependem de quais 154 mulheres caíram no conjunto de teste. Para não depender
+  dessa sorte, os quatro modelos foram avaliados com <b>validação cruzada de cinco dobras</b>: a
+  base é dividida em cinco partes, cada modelo treina em quatro e é testado na quinta, rodando até
+  todas serem teste uma vez. O resultado é a média das cinco rodadas, com o desvio entre elas.</p>
+
+  <div class="rolagem">
+  <table>
+    <thead>
+      <tr><th>Modelo (validação cruzada, 5 dobras)</th><th>Acurácia</th><th>Precisão</th>
+      <th>Sensibilidade</th><th>F1</th><th>AUC</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><b>Regressão Logística</b></td><td><b>77,3% ± 1,6</b></td><td><b>72,9%</b></td>
+      <td>57,1%</td><td><b>63,7%</b></td><td><b>0,837</b></td></tr>
+      <tr><td>Random Forest</td><td>75,6% ± 2,3</td><td>67,8%</td><td><b>57,8%</b></td>
+      <td>62,4%</td><td>0,822</td></tr>
+      <tr><td>SVM</td><td>75,8% ± 2,1</td><td>69,6%</td><td>54,9%</td>
+      <td>61,3%</td><td>0,821</td></tr>
+      <tr><td>KNN</td><td>72,4% ± 3,0</td><td>61,5%</td><td>57,1%</td>
+      <td>59,1%</td><td>0,780</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="leitura">
+    <p><b>A leitura que importa:</b> repetindo o teste, o modelo mais simples e mais interpretável
+    ganha. Isso é comum com base pequena e variáveis clínicas bem comportadas, e é uma lição
+    valiosa: complexidade não é sinônimo de desempenho. Quem só tivesse olhado a primeira divisão
+    teria escolhido o modelo errado e publicado a conclusão errada com números certos.</p>
+  </div>
 
   <h3>A matriz de confusão, em pessoas</h3>
   <p>No conjunto de teste, com 154 mulheres, a Random Forest com dados limpos:</p>
@@ -253,6 +313,90 @@
   e encontrar mais casos, ao preço de mais alarmes falsos. Em rastreamento, onde perder um caso
   custa mais que um exame desnecessário, esse preço costuma valer a pena. Quem decide esse ponto é
   o serviço de saúde, não o algoritmo.</p>
+</section>
+
+<section id="corte">
+  <h2>O ponto de corte: quantos casos valem quantos alarmes</h2>
+  <p>O modelo não responde "sim" ou "não", ele responde uma <b>probabilidade</b>. Quem transforma
+  probabilidade em decisão é o ponto de corte, e o padrão de 0,50 é só uma convenção de programa,
+  não uma verdade clínica. Baixando o corte, mais mulheres são sinalizadas: encontra-se mais
+  diabetes de verdade e dispara-se mais alarme falso. A tabela mostra essa troca na Random Forest,
+  no mesmo conjunto de teste de 154 mulheres, das quais 54 têm diabetes.</p>
+
+  <figure>
+    <img src="graficos/pontos_de_corte.png" alt="Gráfico com duas linhas e barras: conforme o ponto de corte sobe de 0,30 para 0,60, a sensibilidade cai de cerca de 80% para 48%, a precisão sobe de 57% para 72% e os alarmes falsos caem de 32 para 10 mulheres.">
+    <figcaption>Sensibilidade, precisão e alarmes falsos conforme o ponto de corte. Não existe
+    ponto certo em abstrato, existe o ponto certo para o custo de cada erro naquele serviço.</figcaption>
+  </figure>
+
+  <div class="rolagem">
+  <table>
+    <thead>
+      <tr><th>Ponto de corte</th><th>Casos encontrados</th><th>Casos perdidos</th>
+      <th>Alarmes falsos</th><th>Sensibilidade</th><th>Precisão</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>0,30</td><td>43 de 54</td><td>11</td><td>32</td><td>79,6%</td><td>57,3%</td></tr>
+      <tr><td>0,35</td><td>40 de 54</td><td>14</td><td>28</td><td>74,1%</td><td>58,8%</td></tr>
+      <tr><td>0,45</td><td>36 de 54</td><td>18</td><td>21</td><td>66,7%</td><td>63,2%</td></tr>
+      <tr><td>0,50 (padrão)</td><td>34 de 54</td><td>20</td><td>14</td><td>63,0%</td><td>70,8%</td></tr>
+      <tr><td>0,60</td><td>26 de 54</td><td>28</td><td>10</td><td>48,1%</td><td>72,2%</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="leitura">
+    <p><b>Como ler a troca:</b> sair do corte padrão de 0,50 para 0,30 encontra 9 casos a mais e
+    custa 18 alarmes falsos a mais, ou seja, dois exames desnecessários por caso verdadeiro a
+    mais. Em rastreamento de diabetes, onde o exame confirmatório é barato e o caso perdido custa
+    anos de doença silenciosa, essa troca tende a valer a pena. Em outro contexto, com exame caro
+    ou invasivo, a conta muda. O algoritmo entrega a curva, a decisão é de quem cuida.</p>
+  </div>
+</section>
+
+<section id="simulador">
+  <h2>Simulador: mexa nos dados e veja a probabilidade</h2>
+  <p>Este simulador usa os coeficientes reais da Regressão Logística treinada no projeto, o modelo
+  que venceu na validação cruzada e o único cujos pesos cabem numa fórmula que roda aqui no seu
+  navegador. Os valores iniciais são as medianas da base. Mova os controles e veja o que mais
+  empurra a probabilidade para cima e para baixo.</p>
+
+  <div class="simulador">
+    <div class="campos">
+      <label>Glicose: <b id="v-glicose">117</b> mg/dL
+        <input type="range" id="glicose" min="60" max="200" step="1" value="117"></label>
+      <label>IMC: <b id="v-imc">32,3</b> kg/m²
+        <input type="range" id="imc" min="18" max="55" step="0.1" value="32.3"></label>
+      <label>Idade: <b id="v-idade">29</b> anos
+        <input type="range" id="idade" min="21" max="81" step="1" value="29"></label>
+      <label>Gestações: <b id="v-gravidezes">3</b>
+        <input type="range" id="gravidezes" min="0" max="15" step="1" value="3"></label>
+      <label>Herança diabética: <b id="v-heranca">0,37</b>
+        <input type="range" id="heranca" min="0.08" max="2" step="0.01" value="0.3725"></label>
+      <label>Pressão diastólica: <b id="v-pressao">72</b> mmHg
+        <input type="range" id="pressao" min="40" max="110" step="1" value="72"></label>
+    </div>
+    <div class="resultado-simulador" aria-live="polite">
+      <span class="probabilidade" id="probabilidade">21,7%</span>
+      <div class="barra" aria-hidden="true"><i id="barra"></i></div>
+      <p id="leitura-simulador" style="margin:0"></p>
+      <button type="button" id="voltar-medianas">Voltar às medianas da base</button>
+    </div>
+  </div>
+
+  <div class="alerta">
+    <p><b>Antes de brincar com os controles, leia isto.</b> O simulador é uma demonstração de como
+    o modelo pesa cada variável, treinado numa base de 768 mulheres de uma população específica,
+    com prevalência de diabetes de 34,9%. Ele <b>não estima o seu risco</b>, não faz diagnóstico e
+    não descarta doença. Dobra cutânea e insulina ficaram fixas nas medianas, porque são as
+    variáveis com mais dado faltante. Se você tem sintomas ou fatores de risco, o caminho é a
+    unidade de saúde e o exame, não esta página.</p>
+  </div>
+
+  <p>Repare no que acontece ao mexer: a glicose domina, o IMC vem em seguida, e a pressão quase não
+  move o resultado, exatamente como a importância das variáveis mostrou. Um modelo que a gente
+  consegue interrogar assim é muito mais útil, e muito mais seguro, do que uma caixa-preta que só
+  devolve um número.</p>
 </section>
 
 <section id="variaveis">
@@ -298,7 +442,12 @@
     tratados como faltantes e preenchidos pela mediana de cada variável.</li>
     <li><b>Divisão:</b> 80% treino e 20% teste, estratificada pela proporção de diabetes, semente
     42, com normalização das variáveis.</li>
-    <li><b>Modelos:</b> Regressão Logística e Random Forest do scikit-learn, parâmetros padrão.</li>
+    <li><b>Modelos:</b> Regressão Logística, Random Forest, SVM e KNN do scikit-learn, parâmetros
+    padrão.</li>
+    <li><b>Validação cruzada:</b> cinco dobras estratificadas, com a normalização feita dentro de
+    cada dobra para não vazar informação do teste para o treino.</li>
+    <li><b>Simulador:</b> coeficientes da Regressão Logística treinada, aplicados no navegador com
+    a mesma normalização do treino. Dobra cutânea e insulina fixas nas medianas.</li>
     <li><b>Reprodução:</b> o notebook <code>predicao_diabetes.ipynb</code> e o script
     <code>treinar_modelo.py</code> estão no repositório; os números desta página saem deles.</li>
   </ul>
@@ -308,9 +457,10 @@
     não representa crianças.</li>
     <li>Quase metade dos valores de insulina faltava e foi preenchida pela mediana, o que achata a
     informação dessa variável.</li>
-    <li>Uma única divisão treino e teste, sem validação cruzada. As métricas têm incerteza, e uma
-    divisão diferente daria números um pouco diferentes.</li>
-    <li>Nenhum ajuste de hiperparâmetros e nenhum outro algoritmo foram testados nesta versão.</li>
+    <li>As métricas de teste vêm de uma divisão só. A validação cruzada de cinco dobras corrige
+    parte disso, mas continua sendo a mesma base pequena, sem validação em população externa.</li>
+    <li>Nenhum ajuste de hiperparâmetros foi feito. Os quatro modelos rodaram com os parâmetros
+    padrão do scikit-learn.</li>
     <li>Este painel é educacional. Não é calculadora de risco para uso pessoal e não deve ser usado
     para decidir sobre a própria saúde.</li>
   </ul>
@@ -346,5 +496,80 @@
   </div>
 </footer>
 
+<script>
+(function () {
+  var modelo = {
+    intercepto: -0.872155,
+    coeficientes: {gravidezes: 0.377502, glicose: 1.182511, pressao: -0.044066,
+                   pele: 0.028225, insulina: -0.066157, imc: 0.688735,
+                   heranca: 0.233386, idade: 0.147798},
+    medias: {gravidezes: 3.819218, glicose: 121.67101, pressao: 72.140065,
+             pele: 29.042345, insulina: 137.705212, imc: 32.446743,
+             heranca: 0.477428, idade: 33.36645},
+    desvios: {gravidezes: 3.311448, glicose: 29.979351, pressao: 12.265119,
+              pele: 8.884611, insulina: 78.7006, imc: 6.818583,
+              heranca: 0.330031, idade: 11.823798},
+    fixos: {pele: 29, insulina: 125}
+  };
+  var controles = ["glicose", "imc", "idade", "gravidezes", "heranca", "pressao"];
+  var medianas = {glicose: 117, imc: 32.3, idade: 29, gravidezes: 3,
+                  heranca: 0.3725, pressao: 72};
+
+  function formatar(valor, casas) {
+    return valor.toFixed(casas).replace(".", ",");
+  }
+
+  function calcular() {
+    var valores = {};
+    controles.forEach(function (nome) {
+      valores[nome] = parseFloat(document.getElementById(nome).value);
+    });
+    valores.pele = modelo.fixos.pele;
+    valores.insulina = modelo.fixos.insulina;
+
+    document.getElementById("v-glicose").textContent = formatar(valores.glicose, 0);
+    document.getElementById("v-imc").textContent = formatar(valores.imc, 1);
+    document.getElementById("v-idade").textContent = formatar(valores.idade, 0);
+    document.getElementById("v-gravidezes").textContent = formatar(valores.gravidezes, 0);
+    document.getElementById("v-heranca").textContent = formatar(valores.heranca, 2);
+    document.getElementById("v-pressao").textContent = formatar(valores.pressao, 0);
+
+    var z = modelo.intercepto;
+    Object.keys(modelo.coeficientes).forEach(function (nome) {
+      z += modelo.coeficientes[nome] *
+           (valores[nome] - modelo.medias[nome]) / modelo.desvios[nome];
+    });
+    var probabilidade = 1 / (1 + Math.exp(-z));
+    var porcentagem = probabilidade * 100;
+
+    document.getElementById("probabilidade").textContent =
+      formatar(porcentagem, 1) + "%";
+    document.getElementById("barra").style.width = porcentagem + "%";
+
+    var leitura;
+    if (porcentagem < 15) {
+      leitura = "Probabilidade baixa para os padrões desta base. Isso não descarta diabetes em ninguém: o modelo perde casos, e exame é o que decide.";
+    } else if (porcentagem < 40) {
+      leitura = "Faixa intermediária, perto da prevalência da base, que é de 34,9%. É a região em que o modelo menos ajuda a separar, e em que o exame importa mais.";
+    } else if (porcentagem < 70) {
+      leitura = "Probabilidade alta para os padrões desta base. Num serviço de rastreamento, este perfil iria para a frente da fila do exame confirmatório.";
+    } else {
+      leitura = "Probabilidade muito alta para os padrões desta base, puxada principalmente pela glicose e pelo IMC. Continua não sendo diagnóstico: quem confirma é o exame.";
+    }
+    document.getElementById("leitura-simulador").textContent = leitura;
+  }
+
+  controles.forEach(function (nome) {
+    document.getElementById(nome).addEventListener("input", calcular);
+  });
+  document.getElementById("voltar-medianas").addEventListener("click", function () {
+    controles.forEach(function (nome) {
+      document.getElementById(nome).value = medianas[nome];
+    });
+    calcular();
+  });
+  calcular();
+})();
+</script>
 </body>
 </html>

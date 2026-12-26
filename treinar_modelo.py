@@ -1,10 +1,15 @@
 """Treina os modelos do Insulina Inteligente e exporta os números do painel.
 
-Reproduz exatamente o notebook predicao_diabetes.ipynb: base pública Pima
-Indians Diabetes, limpeza dos zeros impossíveis pela mediana, divisão
-treino/teste 80/20 com estratificação e semente 42, normalização, Regressão
-Logística e Random Forest. Salva os resultados em resultados.json, que é o
-que o painel (index.html) mostra, e os gráficos em graficos/.
+Reproduz o notebook predicao_diabetes.ipynb e acrescenta a comparação
+completa: base pública Pima Indians Diabetes, limpeza dos zeros impossíveis
+pela mediana, divisão treino/teste 80/20 com estratificação e semente 42,
+normalização, e quatro modelos, Regressão Logística, Random Forest, SVM e
+KNN. Inclui validação cruzada de 5 dobras, o efeito do ponto de corte sobre
+sensibilidade e alarmes falsos, e os coeficientes da Regressão Logística que
+alimentam o simulador interativo do painel.
+
+Salva os resultados em resultados.json, que é o que o painel (index.html)
+mostra, e os gráficos em graficos/.
 
 Uso:  python3 treinar_modelo.py
 """
@@ -22,8 +27,12 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,
                              precision_score, recall_score, roc_auc_score,
                              roc_curve)
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import (StratifiedKFold, cross_validate,
+                                     train_test_split)
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
 
 PASTA = Path(__file__).parent
 GRAFICOS = PASTA / "graficos"
@@ -67,6 +76,15 @@ plt.rcParams.update({
 })
 
 
+def modelos():
+    return [
+        ("Regressão Logística", LogisticRegression(max_iter=1000)),
+        ("Random Forest", RandomForestClassifier(random_state=42)),
+        ("SVM", SVC(probability=True, random_state=42)),
+        ("KNN", KNeighborsClassifier()),
+    ]
+
+
 def salvar(figura, nome):
     GRAFICOS.mkdir(exist_ok=True)
     figura.tight_layout()
@@ -76,7 +94,7 @@ def salvar(figura, nome):
 
 
 def avaliar(dados, rotulo):
-    """Treina os dois modelos como no notebook e devolve as métricas."""
+    """Treina os quatro modelos como no notebook e devolve as métricas."""
     X = dados.drop(columns=["diabetes"])
     y = dados["diabetes"]
     X_treino, X_teste, y_treino, y_teste = train_test_split(
@@ -86,10 +104,7 @@ def avaliar(dados, rotulo):
     X_teste = escala.transform(X_teste)
 
     saida = {}
-    for nome, modelo in [
-        ("Regressão Logística", LogisticRegression(max_iter=1000)),
-        ("Random Forest", RandomForestClassifier(random_state=42)),
-    ]:
+    for nome, modelo in modelos():
         modelo.fit(X_treino, y_treino)
         previsao = modelo.predict(X_teste)
         probabilidade = modelo.predict_proba(X_teste)[:, 1]
@@ -104,9 +119,53 @@ def avaliar(dados, rotulo):
         print(rotulo, nome, saida[nome])
         if nome == "Random Forest":
             saida["_floresta"] = modelo
-            saida["_escala"] = escala
             saida["_probabilidade"] = probabilidade
-            saida["_y_teste"] = y_teste
+        if nome == "Regressão Logística":
+            saida["_logistica"] = modelo
+    saida["_escala"] = escala
+    saida["_y_teste"] = y_teste
+    return saida
+
+
+def validacao_cruzada(dados):
+    """Validação cruzada estratificada de 5 dobras, com normalização dentro
+    de cada dobra para não vazar informação do teste para o treino."""
+    X = dados.drop(columns=["diabetes"])
+    y = dados["diabetes"]
+    dobras = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    metricas = {"acuracia": "accuracy", "precisao": "precision",
+                "sensibilidade": "recall", "f1": "f1", "auc": "roc_auc"}
+    saida = {}
+    for nome, modelo in modelos():
+        resultado = cross_validate(make_pipeline(StandardScaler(), modelo),
+                                   X, y, cv=dobras, scoring=metricas)
+        saida[nome] = {
+            metrica: {
+                "media": round(float(np.mean(resultado[f"test_{metrica}"])), 4),
+                "desvio": round(float(np.std(resultado[f"test_{metrica}"])), 4),
+            } for metrica in metricas
+        }
+        print("cv", nome, {m: saida[nome][m]["media"] for m in metricas})
+    return saida
+
+
+def pontos_de_corte(probabilidade, y_teste):
+    """Sensibilidade, precisão e alarmes falsos em vários pontos de corte."""
+    saida = []
+    for corte in [0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6]:
+        previsao = (probabilidade >= corte).astype(int)
+        matriz = confusion_matrix(y_teste, previsao)
+        saida.append({
+            "corte": corte,
+            "sensibilidade": round(recall_score(y_teste, previsao), 4),
+            "precisao": round(precision_score(y_teste, previsao,
+                                              zero_division=0), 4),
+            "acuracia": round(accuracy_score(y_teste, previsao), 4),
+            "casos_encontrados": int(matriz[1, 1]),
+            "casos_perdidos": int(matriz[1, 0]),
+            "alarmes_falsos": int(matriz[0, 1]),
+        })
+        print("corte", saida[-1])
     return saida
 
 
@@ -122,15 +181,32 @@ def main():
     bruto = avaliar(df, "bruto")
     limpo_res = avaliar(limpo, "limpo")
     floresta = limpo_res.pop("_floresta")
+    logistica = limpo_res.pop("_logistica")
     escala = limpo_res.pop("_escala")
     probabilidade = limpo_res.pop("_probabilidade")
     y_teste = limpo_res.pop("_y_teste")
-    bruto.pop("_floresta"); bruto.pop("_escala")
-    bruto.pop("_probabilidade"); bruto.pop("_y_teste")
+    for chave in ["_floresta", "_logistica", "_escala", "_probabilidade",
+                  "_y_teste"]:
+        bruto.pop(chave)
 
     variaveis = [c for c in COLUNAS if c != "diabetes"]
     importancias = {c: round(float(v), 4) for c, v in
                     zip(variaveis, floresta.feature_importances_)}
+
+    # Coeficientes da Regressão Logística para o simulador do painel. O
+    # modelo foi treinado nas variáveis normalizadas, então o simulador
+    # normaliza com a mesma média e desvio antes de aplicar a sigmoide.
+    simulador = {
+        "intercepto": round(float(logistica.intercept_[0]), 6),
+        "coeficientes": {c: round(float(v), 6) for c, v in
+                         zip(variaveis, logistica.coef_[0])},
+        "medias": {c: round(float(v), 6) for c, v in
+                   zip(variaveis, escala.mean_)},
+        "desvios": {c: round(float(v), 6) for c, v in
+                    zip(variaveis, escala.scale_)},
+        "medianas": {c: float(limpo[c].median()) for c in variaveis},
+    }
+    print("simulador", simulador)
 
     resultados = {
         "base": {
@@ -142,7 +218,11 @@ def main():
         },
         "modelos_dados_brutos": bruto,
         "modelos_dados_limpos": limpo_res,
+        "validacao_cruzada_5_dobras": validacao_cruzada(limpo),
+        "pontos_de_corte_random_forest": pontos_de_corte(probabilidade,
+                                                         y_teste),
         "importancia_variaveis": importancias,
+        "simulador_regressao_logistica": simulador,
         "faixas": {c: {"minimo": float(limpo[c].min()),
                        "mediana": float(limpo[c].median()),
                        "maximo": float(limpo[c].max())} for c in variaveis},
@@ -184,7 +264,7 @@ def main():
                    loc="left", fontsize=13, fontweight="bold")
     salvar(figura, "importancia_variaveis.png")
 
-    # Gráfico 3: curva ROC dos dois modelos, dados limpos
+    # Gráfico 3: curva ROC da Random Forest, dados limpos
     figura, eixo = plt.subplots(figsize=(7.2, 5.2))
     fpr, tpr, _ = roc_curve(y_teste, probabilidade)
     eixo.plot(fpr, tpr, color=CORAL, linewidth=2.8,
@@ -219,6 +299,28 @@ def main():
     eixo.set_title("O problema escondido nos dados: zeros que não existem",
                    loc="left", fontsize=13, fontweight="bold")
     salvar(figura, "zeros_impossiveis.png")
+
+    # Gráfico 5: o preço de encontrar mais casos, por ponto de corte
+    cortes = resultados["pontos_de_corte_random_forest"]
+    figura, eixo = plt.subplots(figsize=(9, 4.2))
+    x = [c["corte"] for c in cortes]
+    eixo.plot(x, [c["sensibilidade"] * 100 for c in cortes], color=CORAL,
+              linewidth=2.8, marker="o", label="Sensibilidade (%)")
+    eixo.plot(x, [c["precisao"] * 100 for c in cortes], color=AZUL,
+              linewidth=2.8, marker="s", label="Precisão (%)")
+    eixo.bar(x, [c["alarmes_falsos"] for c in cortes], width=0.028,
+             color=AMBAR, alpha=0.75, label="Alarmes falsos (mulheres)")
+    for corte in cortes:
+        eixo.annotate(str(corte["alarmes_falsos"]),
+                      (corte["corte"], corte["alarmes_falsos"]),
+                      textcoords="offset points", xytext=(0, 5),
+                      ha="center", fontsize=9, fontweight="bold", color=TINTA)
+    eixo.set_xlabel("Ponto de corte da probabilidade")
+    eixo.set_ylabel("Porcentagem, e alarmes falsos em mulheres")
+    eixo.legend(fontsize=9.5, frameon=True, facecolor="white", framealpha=0.92, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3)
+    eixo.set_title("Baixar o corte encontra mais casos e cobra em alarmes",
+                   loc="left", fontsize=13, fontweight="bold")
+    salvar(figura, "pontos_de_corte.png")
 
 
 if __name__ == "__main__":

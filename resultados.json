@@ -52,6 +52,40 @@
           32
         ]
       ]
+    },
+    "SVM": {
+      "acuracia": 0.7532,
+      "precisao": 0.66,
+      "sensibilidade": 0.6111,
+      "f1": 0.6346,
+      "auc": 0.7924,
+      "matriz": [
+        [
+          83,
+          17
+        ],
+        [
+          21,
+          33
+        ]
+      ]
+    },
+    "KNN": {
+      "acuracia": 0.7013,
+      "precisao": 0.5833,
+      "sensibilidade": 0.5185,
+      "f1": 0.549,
+      "auc": 0.7405,
+      "matriz": [
+        [
+          80,
+          20
+        ],
+        [
+          26,
+          28
+        ]
+      ]
     }
   },
   "modelos_dados_limpos": {
@@ -88,8 +122,197 @@
           33
         ]
       ]
+    },
+    "SVM": {
+      "acuracia": 0.7403,
+      "precisao": 0.6522,
+      "sensibilidade": 0.5556,
+      "f1": 0.6,
+      "auc": 0.7964,
+      "matriz": [
+        [
+          84,
+          16
+        ],
+        [
+          24,
+          30
+        ]
+      ]
+    },
+    "KNN": {
+      "acuracia": 0.7532,
+      "precisao": 0.66,
+      "sensibilidade": 0.6111,
+      "f1": 0.6346,
+      "auc": 0.7886,
+      "matriz": [
+        [
+          83,
+          17
+        ],
+        [
+          21,
+          33
+        ]
+      ]
     }
   },
+  "validacao_cruzada_5_dobras": {
+    "Regressão Logística": {
+      "acuracia": {
+        "media": 0.7734,
+        "desvio": 0.0156
+      },
+      "precisao": {
+        "media": 0.7286,
+        "desvio": 0.0587
+      },
+      "sensibilidade": {
+        "media": 0.5711,
+        "desvio": 0.0474
+      },
+      "f1": {
+        "media": 0.6371,
+        "desvio": 0.0222
+      },
+      "auc": {
+        "media": 0.8366,
+        "desvio": 0.0204
+      }
+    },
+    "Random Forest": {
+      "acuracia": {
+        "media": 0.7564,
+        "desvio": 0.0234
+      },
+      "precisao": {
+        "media": 0.6781,
+        "desvio": 0.0466
+      },
+      "sensibilidade": {
+        "media": 0.5782,
+        "desvio": 0.0323
+      },
+      "f1": {
+        "media": 0.6237,
+        "desvio": 0.035
+      },
+      "auc": {
+        "media": 0.8223,
+        "desvio": 0.0193
+      }
+    },
+    "SVM": {
+      "acuracia": {
+        "media": 0.7578,
+        "desvio": 0.0211
+      },
+      "precisao": {
+        "media": 0.6964,
+        "desvio": 0.052
+      },
+      "sensibilidade": {
+        "media": 0.5485,
+        "desvio": 0.0275
+      },
+      "f1": {
+        "media": 0.6127,
+        "desvio": 0.0288
+      },
+      "auc": {
+        "media": 0.8213,
+        "desvio": 0.0119
+      }
+    },
+    "KNN": {
+      "acuracia": {
+        "media": 0.7239,
+        "desvio": 0.0297
+      },
+      "precisao": {
+        "media": 0.6147,
+        "desvio": 0.0518
+      },
+      "sensibilidade": {
+        "media": 0.5706,
+        "desvio": 0.0361
+      },
+      "f1": {
+        "media": 0.5909,
+        "desvio": 0.0372
+      },
+      "auc": {
+        "media": 0.7803,
+        "desvio": 0.0212
+      }
+    }
+  },
+  "pontos_de_corte_random_forest": [
+    {
+      "corte": 0.3,
+      "sensibilidade": 0.7963,
+      "precisao": 0.5733,
+      "acuracia": 0.7208,
+      "casos_encontrados": 43,
+      "casos_perdidos": 11,
+      "alarmes_falsos": 32
+    },
+    {
+      "corte": 0.35,
+      "sensibilidade": 0.7407,
+      "precisao": 0.5882,
+      "acuracia": 0.7273,
+      "casos_encontrados": 40,
+      "casos_perdidos": 14,
+      "alarmes_falsos": 28
+    },
+    {
+      "corte": 0.4,
+      "sensibilidade": 0.6667,
+      "precisao": 0.5714,
+      "acuracia": 0.7078,
+      "casos_encontrados": 36,
+      "casos_perdidos": 18,
+      "alarmes_falsos": 27
+    },
+    {
+      "corte": 0.45,
+      "sensibilidade": 0.6667,
+      "precisao": 0.6316,
+      "acuracia": 0.7468,
+      "casos_encontrados": 36,
+      "casos_perdidos": 18,
+      "alarmes_falsos": 21
+    },
+    {
+      "corte": 0.5,
+      "sensibilidade": 0.6296,
+      "precisao": 0.7083,
+      "acuracia": 0.7792,
+      "casos_encontrados": 34,
+      "casos_perdidos": 20,
+      "alarmes_falsos": 14
+    },
+    {
+      "corte": 0.55,
+      "sensibilidade": 0.537,
+      "precisao": 0.725,
+      "acuracia": 0.7662,
+      "casos_encontrados": 29,
+      "casos_perdidos": 25,
+      "alarmes_falsos": 11
+    },
+    {
+      "corte": 0.6,
+      "sensibilidade": 0.4815,
+      "precisao": 0.7222,
+      "acuracia": 0.7532,
+      "casos_encontrados": 26,
+      "casos_perdidos": 28,
+      "alarmes_falsos": 10
+    }
+  ],
   "importancia_variaveis": {
     "gravidezes": 0.0808,
     "glicose": 0.2741,
@@ -99,6 +322,49 @@
     "imc": 0.1619,
     "heranca": 0.125,
     "idade": 0.113
+  },
+  "simulador_regressao_logistica": {
+    "intercepto": -0.872155,
+    "coeficientes": {
+      "gravidezes": 0.377502,
+      "glicose": 1.182511,
+      "pressao": -0.044066,
+      "pele": 0.028225,
+      "insulina": -0.066157,
+      "imc": 0.688735,
+      "heranca": 0.233386,
+      "idade": 0.147798
+    },
+    "medias": {
+      "gravidezes": 3.819218,
+      "glicose": 121.67101,
+      "pressao": 72.140065,
+      "pele": 29.042345,
+      "insulina": 137.705212,
+      "imc": 32.446743,
+      "heranca": 0.477428,
+      "idade": 33.36645
+    },
+    "desvios": {
+      "gravidezes": 3.311448,
+      "glicose": 29.979351,
+      "pressao": 12.265119,
+      "pele": 8.884611,
+      "insulina": 78.7006,
+      "imc": 6.818583,
+      "heranca": 0.330031,
+      "idade": 11.823798
+    },
+    "medianas": {
+      "gravidezes": 3.0,
+      "glicose": 117.0,
+      "pressao": 72.0,
+      "pele": 29.0,
+      "insulina": 125.0,
+      "imc": 32.3,
+      "heranca": 0.3725,
+      "idade": 29.0
+    }
   },
   "faixas": {
     "gravidezes": {
