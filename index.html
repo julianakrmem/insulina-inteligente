@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14665a">
+<meta name="description" content="Painel do projeto Insulina Inteligente: machine learning para predição de diabetes com dados clínicos simples, Regressão Logística e Random Forest comparadas, com as métricas, os limites e por que o modelo não substitui o médico.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2314665a'/><path d='M16 5c1.2 3.4 5.5 6.6 5.5 11a5.5 5.5 0 1 1-11 0C10.5 11.6 14.8 8.4 16 5Z' fill='%23fbfcfc'/></svg>">
+<title>Insulina Inteligente — predição de diabetes com machine learning</title>
+<style>
+  :root{
+    --verde:#14665a; --verde-escuro:#0d463d; --verde-claro:#2a9d8f;
+    --coral:#e4572e; --ambar:#f2a541; --azul:#1f5c78;
+    --tinta:#1c2430; --muted:#55606e; --linha:#dfe6ec;
+    --fundo:#f7f5f1; --cartao:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--fundo); color:var(--tinta);
+    font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    line-height:1.6;
+  }
+  header{
+    background:linear-gradient(150deg,var(--verde-escuro),var(--verde) 60%,#1d8471);
+    color:#fff; padding:3.2rem 1.2rem 2.6rem;
+  }
+  .miolo{max-width:920px;margin:0 auto;padding:0 1.2rem}
+  header .miolo{padding:0}
+  .selo{
+    display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+    padding:.25rem .8rem;border-radius:999px;font-size:.82rem;font-weight:600;letter-spacing:.02em;
+  }
+  h1{font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.08;margin:.9rem 0 .4rem;letter-spacing:-.02em}
+  .subtitulo{font-size:clamp(1rem,2.6vw,1.25rem);opacity:.94;max-width:44rem;margin:0}
+  .autoria{margin-top:1.4rem;font-size:.95rem;opacity:.92}
+  .autoria a{color:#ffd9a8;font-weight:600}
+  nav{
+    position:sticky;top:0;z-index:5;background:rgba(247,245,241,.94);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--linha);
+  }
+  nav .miolo{display:flex;gap:.4rem;overflow-x:auto;padding:.55rem 1.2rem;scrollbar-width:none}
+  nav a{
+    white-space:nowrap;text-decoration:none;color:var(--verde-escuro);font-weight:600;font-size:.9rem;
+    padding:.35rem .8rem;border-radius:999px;border:1px solid var(--linha);background:#fff;
+  }
+  nav a:hover{border-color:var(--verde);color:var(--verde)}
+  main{padding:2rem 0 1rem}
+  section{margin:0 0 2.6rem;scroll-margin-top:4.5rem}
+  h2{font-size:clamp(1.4rem,3.6vw,1.9rem);line-height:1.2;margin:0 0 .5rem;letter-spacing:-.01em}
+  h3{font-size:1.08rem;margin:1.6rem 0 .4rem}
+  p{margin:.6rem 0;max-width:46rem}
+  .destaque{font-size:1.06rem}
+  .numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.9rem;margin:1.4rem 0}
+  .numero{
+    background:var(--cartao);border:1px solid var(--linha);border-radius:20px;padding:1.1rem 1.2rem;
+    box-shadow:0 6px 18px rgba(28,36,48,.05);
+  }
+  .numero b{display:block;font-size:1.9rem;line-height:1.1;color:var(--verde-escuro);letter-spacing:-.02em}
+  .numero.coral b{color:var(--coral)}
+  .numero span{font-size:.88rem;color:var(--muted)}
+  figure{margin:1.4rem 0;background:var(--cartao);border:1px solid var(--linha);border-radius:20px;padding:1rem;box-shadow:0 6px 18px rgba(28,36,48,.05)}
+  figure img{width:100%;height:auto;display:block;border-radius:10px}
+  figcaption{font-size:.88rem;color:var(--muted);margin-top:.7rem}
+  .leitura{
+    border-left:4px solid var(--ambar);background:#fdf6ea;border-radius:0 16px 16px 0;
+    padding:.9rem 1.1rem;margin:1.2rem 0;
+  }
+  .leitura p{margin:.3rem 0}
+  .alerta{
+    border-left:4px solid var(--coral);background:#fdf0ea;border-radius:0 16px 16px 0;
+    padding:.9rem 1.1rem;margin:1.2rem 0;
+  }
+  .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.9rem;margin:1.2rem 0}
+  .cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:20px;padding:1.1rem 1.2rem}
+  .cartao h3{margin-top:0}
+  .cartao ul{margin:.4rem 0;padding-left:1.15rem}
+  .cartao li{margin:.3rem 0}
+  ol.passos{counter-reset:passo;list-style:none;padding:0;margin:1.2rem 0}
+  ol.passos li{
+    counter-increment:passo;position:relative;background:var(--cartao);border:1px solid var(--linha);
+    border-radius:18px;padding:1rem 1.2rem 1rem 4rem;margin:.7rem 0;
+  }
+  ol.passos li::before{
+    content:counter(passo);position:absolute;left:1.1rem;top:1rem;width:2rem;height:2rem;
+    border-radius:50%;background:var(--verde);color:#fff;font-weight:700;
+    display:grid;place-items:center;
+  }
+  ol.passos b{display:block;margin-bottom:.15rem}
+  table{width:100%;border-collapse:collapse;background:var(--cartao);border:1px solid var(--linha);border-radius:16px;overflow:hidden;font-size:.94rem}
+  th,td{padding:.6rem .8rem;text-align:right;border-bottom:1px solid var(--linha)}
+  th:first-child,td:first-child{text-align:left}
+  thead th{background:#e9f2ef;color:var(--verde-escuro)}
+  tbody tr:last-child td{border-bottom:0}
+  .rolagem{overflow-x:auto;border-radius:16px}
+  footer{border-top:1px solid var(--linha);padding:2rem 0 3rem;color:var(--muted);font-size:.92rem}
+  footer a{color:var(--verde);font-weight:600}
+  .referencias{font-size:.9rem;color:var(--muted);padding-left:1.2rem}
+  .referencias li{margin:.35rem 0}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="miolo">
+    <span class="selo">Machine learning aplicado à saúde</span>
+    <h1>Insulina Inteligente</h1>
+    <p class="subtitulo">Dá para prever quem tem maior risco de diabetes com oito dados clínicos
+    simples? Um modelo de machine learning treinado, testado e lido com olho clínico, incluindo o
+    que ele erra.</p>
+    <p class="autoria">Projeto de <b>Juliana Carmem Costa</b>, estudante de Medicina na FAG e de
+    Terapia Ocupacional na UniFatecie, ex-programadora.
+    <a href="https://github.com/julianakrmem/insulina-inteligente">Ver o código e o notebook no GitHub</a></p>
+  </div>
+</header>
+
+<nav aria-label="Seções do painel">
+  <div class="miolo">
+    <a href="#resultado">O resultado</a>
+    <a href="#dados">Os dados</a>
+    <a href="#limpeza">A limpeza</a>
+    <a href="#modelos">Os dois modelos</a>
+    <a href="#variaveis">O que mais pesa</a>
+    <a href="#clinica">Leitura clínica</a>
+    <a href="#metodo">Método e limites</a>
+  </div>
+</nav>
+
+<main class="miolo">
+
+<section id="resultado">
+  <h2>O resultado, em uma frase</h2>
+  <p class="destaque">Com oito dados clínicos simples, o melhor modelo acertou <b>77,9%</b> dos
+  casos no conjunto de teste e separou quem tem diabetes de quem não tem com <b>AUC de 0,818</b>.
+  Mas ele deixou passar <b>21 das 54 mulheres com diabetes</b> do teste. É um bom instrumento para
+  priorizar quem investigar, e um péssimo substituto para o diagnóstico.</p>
+
+  <div class="numeros">
+    <div class="numero"><b>768</b><span>mulheres na base de dados, 268 com diabetes</span></div>
+    <div class="numero"><b>77,9%</b><span>de acurácia da Random Forest no teste</span></div>
+    <div class="numero"><b>0,818</b><span>de AUC, a capacidade de separar os dois grupos</span></div>
+    <div class="numero coral"><b>61,1%</b><span>de sensibilidade: quase 4 em cada 10 casos escapam</span></div>
+  </div>
+
+  <div class="leitura">
+    <p><b>Por que mostrar o erro junto com o acerto.</b> Em saúde, acurácia sozinha engana. Um
+    modelo que dissesse "ninguém tem diabetes" acertaria 65,1% nesta base, porque a maioria não
+    tem, e seria inútil. O que importa é quantos casos reais ele encontra, a sensibilidade, e
+    quantos alarmes falsos ele dispara, a precisão. Este painel mostra os dois.</p>
+  </div>
+</section>
+
+<section id="dados">
+  <h2>Os dados</h2>
+  <p>A base é a <b>Pima Indians Diabetes</b>, um clássico público do machine learning: 768 mulheres
+  adultas de ascendência Pima, com oito variáveis clínicas e o desfecho de diabetes em cinco anos.
+  As variáveis são número de gestações, glicose plasmática no teste oral de tolerância, pressão
+  arterial diastólica, espessura da dobra cutânea do tríceps, insulina sérica, IMC, uma função de
+  herança diabética e idade.</p>
+
+  <figure>
+    <img src="graficos/glicose_imc.png" alt="Dois histogramas: à esquerda, a glicose de quem tem diabetes se concentra entre 125 e 200 mg/dL, enquanto quem não tem se concentra entre 75 e 140. À direita, o IMC de quem tem diabetes se concentra entre 30 e 45, deslocado para a direita em relação a quem não tem.">
+    <figcaption>Distribuição de glicose e IMC segundo o diagnóstico. As duas distribuições se
+    sobrepõem bastante, e é essa sobreposição que limita qualquer modelo: não existe um corte
+    limpo que separe os grupos.</figcaption>
+  </figure>
+
+  <p>Repare nas barrinhas isoladas perto do zero nos dois gráficos. Elas são o assunto da próxima
+  seção, e são a parte mais instrutiva do projeto.</p>
+</section>
+
+<section id="limpeza">
+  <h2>A limpeza: zeros que não existem</h2>
+  <p>Na base original, dado faltante foi gravado como <b>zero</b>. Glicose zero, pressão zero, IMC
+  zero: nada disso existe em uma pessoa viva. Se o modelo treina com esses zeros, ele aprende uma
+  fisiologia falsa. E não são poucos.</p>
+
+  <figure>
+    <img src="graficos/zeros_impossiveis.png" alt="Gráfico de barras horizontais: registros com zero impossível são 48,7% na insulina sérica, 29,6% na espessura da dobra cutânea, 4,6% na pressão diastólica, 1,4% no IMC e 0,7% na glicose.">
+    <figcaption>Quase metade dos registros de insulina e quase um terço dos de dobra cutânea estão
+    zerados. São exames que não foram feitos, não resultados.</figcaption>
+  </figure>
+
+  <p>A correção feita no projeto foi tratar esses zeros como faltantes e preencher cada variável
+  com a sua <b>mediana</b>: glicose 117 mg/dL, pressão 72 mmHg, dobra cutânea 29 mm, insulina
+  125 µU/mL e IMC 32,3. É a solução simples e honesta para um projeto de estudo. Em produção, o
+  caminho seria outro: imputação mais sofisticada, ou simplesmente não usar variável que falta em
+  metade dos casos.</p>
+
+  <div class="leitura">
+    <p><b>A lição que fica:</b> em dado de saúde, o problema raramente é o algoritmo. É o
+    preenchimento. Quem pula a etapa de olhar os dados treina um modelo sobre um erro de digitação
+    e chama isso de inteligência artificial.</p>
+  </div>
+</section>
+
+<section id="modelos">
+  <h2>Os dois modelos, lado a lado</h2>
+  <p>Dois modelos de classificação foram treinados com 80% dos dados e testados nos 20% restantes,
+  que eles nunca tinham visto: <b>Regressão Logística</b>, o modelo clássico e interpretável, e
+  <b>Random Forest</b>, um conjunto de árvores de decisão que captura relações não lineares.</p>
+
+  <div class="rolagem">
+  <table>
+    <thead>
+      <tr><th>Modelo (dados limpos)</th><th>Acurácia</th><th>Precisão</th>
+      <th>Sensibilidade</th><th>F1</th><th>AUC</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Regressão Logística</td><td>70,8%</td><td>60,0%</td><td>50,0%</td>
+      <td>54,5%</td><td>0,813</td></tr>
+      <tr><td><b>Random Forest</b></td><td><b>77,9%</b></td><td><b>71,7%</b></td>
+      <td><b>61,1%</b></td><td><b>66,0%</b></td><td><b>0,818</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Antes da limpeza, a Random Forest tinha 76,0% de acurácia e 59,3% de sensibilidade. Depois,
+  77,9% e 61,1%. A limpeza ajudou, mas não fez milagre, e é bom que seja assim: se um ajuste
+  simples mudasse tudo, o resultado anterior estaria errado por outro motivo.</p>
+
+  <h3>A matriz de confusão, em pessoas</h3>
+  <p>No conjunto de teste, com 154 mulheres, a Random Forest com dados limpos:</p>
+  <div class="grade">
+    <div class="cartao">
+      <h3>87 acertos tranquilos</h3>
+      <p>Mulheres sem diabetes que o modelo classificou como sem diabetes.</p>
+    </div>
+    <div class="cartao">
+      <h3>33 casos encontrados</h3>
+      <p>Mulheres com diabetes que o modelo sinalizou. É para isso que ele serve.</p>
+    </div>
+    <div class="cartao">
+      <h3>13 alarmes falsos</h3>
+      <p>Mulheres sem diabetes sinalizadas como risco. Custam um exame a mais, não um dano.</p>
+    </div>
+    <div class="cartao">
+      <h3>21 casos perdidos</h3>
+      <p>Mulheres com diabetes que o modelo deixou passar. É o número que impede usar isto como
+      diagnóstico.</p>
+    </div>
+  </div>
+
+  <figure>
+    <img src="graficos/curva_roc.png" alt="Gráfico da curva ROC: a linha coral da Random Forest sobe bem acima da diagonal do acaso, com AUC de 0,818.">
+    <figcaption>Curva ROC da Random Forest. A diagonal é o acaso, AUC 0,500. Quanto mais a curva se
+    aproxima do canto superior esquerdo, melhor o modelo separa os grupos em qualquer ponto de
+    corte.</figcaption>
+  </figure>
+
+  <p>A curva ROC mostra uma escolha que é clínica, não matemática: dá para baixar o ponto de corte
+  e encontrar mais casos, ao preço de mais alarmes falsos. Em rastreamento, onde perder um caso
+  custa mais que um exame desnecessário, esse preço costuma valer a pena. Quem decide esse ponto é
+  o serviço de saúde, não o algoritmo.</p>
+</section>
+
+<section id="variaveis">
+  <h2>O que mais pesa na predição</h2>
+  <figure>
+    <img src="graficos/importancia_variaveis.png" alt="Gráfico de barras horizontais: a glicose responde por 27,4% da importância na decisão, seguida de IMC com 16,2%, função de herança diabética com 12,5% e idade com 11,3%.">
+    <figcaption>Importância de cada variável na decisão da Random Forest. Importância não é causa:
+    é quanto o modelo usa aquela variável para separar os grupos.</figcaption>
+  </figure>
+
+  <p>A ordem faz sentido clínico, o que é um bom sinal: <b>glicose</b> em primeiro, com 27,4%,
+  depois <b>IMC</b>, com 16,2%, <b>herança diabética</b>, com 12,5%, e <b>idade</b>, com 11,3%.
+  Insulina sérica, pressão, gestações e dobra cutânea pesam menos, em parte porque são as variáveis
+  com mais dado faltante. Um modelo cuja importância contradissesse a fisiologia conhecida mereceria
+  desconfiança antes de comemoração.</p>
+</section>
+
+<section id="clinica">
+  <h2>Leitura clínica: onde isso ajuda e onde não</h2>
+  <ol class="passos">
+    <li><b>O que o machine learning faz aqui</b>
+    Ele encontra padrões em dados já coletados e estima uma probabilidade. Nada além disso. Não
+    examina, não pergunta, não conhece a pessoa.</li>
+    <li><b>Onde pode ajudar</b>
+    Priorizar: em uma lista grande de pessoas para rastrear, ordenar quem merece exame primeiro.
+    Também ajuda a enxergar quais variáveis carregam mais informação e onde o registro está falhando.</li>
+    <li><b>Onde não substitui o médico</b>
+    Diagnóstico de diabetes se faz com glicemia de jejum, hemoglobina glicada ou teste oral de
+    tolerância, repetidos e interpretados no contexto. Um modelo com 61% de sensibilidade não
+    descarta doença em ninguém, e um alarme dele não confirma nada.</li>
+    <li><b>O limite que mais importa</b>
+    A base é de mulheres de uma população específica, com prevalência altíssima de diabetes, 34,9%.
+    Aplicar esse modelo em outra população, com outra prevalência e outro perfil, sem revalidar, é
+    o erro clássico de quem confunde desempenho no teste com desempenho no mundo.</li>
+  </ol>
+</section>
+
+<section id="metodo">
+  <h2>Método e limites</h2>
+  <ul>
+    <li><b>Base:</b> Pima Indians Diabetes, pública, 768 mulheres, 268 com diabetes (34,9%).</li>
+    <li><b>Limpeza:</b> zeros impossíveis em glicose, pressão, dobra cutânea, insulina e IMC
+    tratados como faltantes e preenchidos pela mediana de cada variável.</li>
+    <li><b>Divisão:</b> 80% treino e 20% teste, estratificada pela proporção de diabetes, semente
+    42, com normalização das variáveis.</li>
+    <li><b>Modelos:</b> Regressão Logística e Random Forest do scikit-learn, parâmetros padrão.</li>
+    <li><b>Reprodução:</b> o notebook <code>predicao_diabetes.ipynb</code> e o script
+    <code>treinar_modelo.py</code> estão no repositório; os números desta página saem deles.</li>
+  </ul>
+  <h3>Limites que precisam estar na mesa</h3>
+  <ul>
+    <li>Base pequena, antiga e de uma população só. Não representa o Brasil, não representa homens,
+    não representa crianças.</li>
+    <li>Quase metade dos valores de insulina faltava e foi preenchida pela mediana, o que achata a
+    informação dessa variável.</li>
+    <li>Uma única divisão treino e teste, sem validação cruzada. As métricas têm incerteza, e uma
+    divisão diferente daria números um pouco diferentes.</li>
+    <li>Nenhum ajuste de hiperparâmetros e nenhum outro algoritmo foram testados nesta versão.</li>
+    <li>Este painel é educacional. Não é calculadora de risco para uso pessoal e não deve ser usado
+    para decidir sobre a própria saúde.</li>
+  </ul>
+
+  <h3>Referências</h3>
+  <ol class="referencias">
+    <li>Smith JW et al. Using the ADAP learning algorithm to forecast the onset of diabetes
+    mellitus. <i>Proceedings of the Annual Symposium on Computer Application in Medical Care</i>,
+    1988. Base Pima Indians Diabetes, repositório de aprendizado de máquina da Universidade da
+    Califórnia em Irvine.</li>
+    <li>Pedregosa F et al. Scikit-learn: machine learning in Python. <i>Journal of Machine Learning
+    Research</i>, 2011.</li>
+    <li>Sociedade Brasileira de Diabetes. Diretrizes da Sociedade Brasileira de Diabetes, critérios
+    diagnósticos de diabetes mellitus.</li>
+  </ol>
+</section>
+
+</main>
+
+<footer>
+  <div class="miolo">
+    <p><b>Insulina Inteligente</b>, projeto de
+    <a href="https://github.com/julianakrmem">Juliana Carmem Costa</a>, estudante de Medicina na FAG
+    e de Terapia Ocupacional na UniFatecie, ex-programadora, traduzindo artigos e IA para a vida
+    real.</p>
+    <p>Conteúdo educacional. Não faz diagnóstico e não substitui avaliação médica. Se você tem
+    sintomas ou fatores de risco para diabetes, procure a unidade de saúde e faça o exame.</p>
+    <p>Código aberto no
+    <a href="https://github.com/julianakrmem/insulina-inteligente">repositório do projeto</a>.
+    Veja também os painéis de dados do SUS:
+    <a href="https://julianakrmem.github.io/fraturas-que-falam/">Fraturas que Falam</a> e
+    <a href="https://julianakrmem.github.io/pe-torto-em-numeros/">Pé Torto em Números</a>.</p>
+  </div>
+</footer>
+
+</body>
+</html>

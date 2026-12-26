@@ -1,0 +1,145 @@
+{
+  "base": {
+    "linhas": 768,
+    "com_diabetes": 268,
+    "sem_diabetes": 500,
+    "zeros_impossiveis": {
+      "glicose": 5,
+      "pressao": 35,
+      "pele": 227,
+      "insulina": 374,
+      "imc": 11
+    },
+    "medianas_usadas": {
+      "glicose": 117.0,
+      "pressao": 72.0,
+      "pele": 29.0,
+      "insulina": 125.0,
+      "imc": 32.3
+    }
+  },
+  "modelos_dados_brutos": {
+    "Regressão Logística": {
+      "acuracia": 0.7143,
+      "precisao": 0.6087,
+      "sensibilidade": 0.5185,
+      "f1": 0.56,
+      "auc": 0.823,
+      "matriz": [
+        [
+          82,
+          18
+        ],
+        [
+          26,
+          28
+        ]
+      ]
+    },
+    "Random Forest": {
+      "acuracia": 0.7597,
+      "precisao": 0.6809,
+      "sensibilidade": 0.5926,
+      "f1": 0.6337,
+      "auc": 0.8147,
+      "matriz": [
+        [
+          85,
+          15
+        ],
+        [
+          22,
+          32
+        ]
+      ]
+    }
+  },
+  "modelos_dados_limpos": {
+    "Regressão Logística": {
+      "acuracia": 0.7078,
+      "precisao": 0.6,
+      "sensibilidade": 0.5,
+      "f1": 0.5455,
+      "auc": 0.813,
+      "matriz": [
+        [
+          82,
+          18
+        ],
+        [
+          27,
+          27
+        ]
+      ]
+    },
+    "Random Forest": {
+      "acuracia": 0.7792,
+      "precisao": 0.7174,
+      "sensibilidade": 0.6111,
+      "f1": 0.66,
+      "auc": 0.8179,
+      "matriz": [
+        [
+          87,
+          13
+        ],
+        [
+          21,
+          33
+        ]
+      ]
+    }
+  },
+  "importancia_variaveis": {
+    "gravidezes": 0.0808,
+    "glicose": 0.2741,
+    "pressao": 0.0835,
+    "pele": 0.0705,
+    "insulina": 0.0912,
+    "imc": 0.1619,
+    "heranca": 0.125,
+    "idade": 0.113
+  },
+  "faixas": {
+    "gravidezes": {
+      "minimo": 0.0,
+      "mediana": 3.0,
+      "maximo": 17.0
+    },
+    "glicose": {
+      "minimo": 44.0,
+      "mediana": 117.0,
+      "maximo": 199.0
+    },
+    "pressao": {
+      "minimo": 24.0,
+      "mediana": 72.0,
+      "maximo": 122.0
+    },
+    "pele": {
+      "minimo": 7.0,
+      "mediana": 29.0,
+      "maximo": 99.0
+    },
+    "insulina": {
+      "minimo": 14.0,
+      "mediana": 125.0,
+      "maximo": 846.0
+    },
+    "imc": {
+      "minimo": 18.2,
+      "mediana": 32.3,
+      "maximo": 67.1
+    },
+    "heranca": {
+      "minimo": 0.078,
+      "mediana": 0.3725,
+      "maximo": 2.42
+    },
+    "idade": {
+      "minimo": 21.0,
+      "mediana": 29.0,
+      "maximo": 81.0
+    }
+  }
+}
